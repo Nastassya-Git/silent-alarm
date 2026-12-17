@@ -1,0 +1,98 @@
+[
+  {
+    "Image": "C:\\Windows\\System32\\vssadmin.exe",
+    "OriginalFileName": "VSSADMIN.EXE",
+    "CommandLine": "vssadmin.exe list shadows",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\bcdedit.exe",
+    "OriginalFileName": "bcdedit.exe",
+    "CommandLine": "bcdedit.exe /enum",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\bcdedit.exe",
+    "OriginalFileName": "bcdedit.exe",
+    "CommandLine": "bcdedit.exe /set timeout 10",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\certutil.exe",
+    "OriginalFileName": "CertUtil.exe",
+    "CommandLine": "certutil.exe -hashfile report.pdf SHA256",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\net.exe",
+    "OriginalFileName": "net.exe",
+    "CommandLine": "net.exe user",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\net.exe",
+    "OriginalFileName": "net.exe",
+    "CommandLine": "net.exe use Z: \\\\server\\files",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\schtasks.exe",
+    "OriginalFileName": "schtasks.exe",
+    "CommandLine": "schtasks.exe /query /tn Backup",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\schtasks.exe",
+    "OriginalFileName": "schtasks.exe",
+    "CommandLine": "schtasks.exe /run /tn Backup",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "powershell.exe Get-ChildItem C:\\Reports",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "powershell.exe -ExecutionPolicy Bypass -File C:\\IT\\update.ps1",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "powershell.exe Get-MpPreference",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "powershell.exe Set-MpPreference -ScanScheduleDay 1",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\whoami.exe",
+    "OriginalFileName": "whoami.exe",
+    "CommandLine": "whoami.exe",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\notepad.exe",
+    "OriginalFileName": "NOTEPAD.EXE",
+    "CommandLine": "notepad.exe C:\\Docs\\how to delete shadows from photos.txt",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Windows\\System32\\ipconfig.exe",
+    "OriginalFileName": "ipconfig.exe",
+    "CommandLine": "ipconfig.exe /all",
+    "User": "OFFICE\\sam"
+  },
+  {
+    "Image": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "OriginalFileName": "chrome.exe",
+    "CommandLine": "chrome.exe http://news.example",
+    "User": "OFFICE\\sam"
+  }
+]
