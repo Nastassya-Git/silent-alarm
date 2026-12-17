@@ -9,11 +9,16 @@ from pathlib import Path
 
 import yaml
 
+from normalize import clean
+
 
 def load_rules(folder):
     """Return {short name: rule} for every rule file in a folder."""
     return {path.stem: yaml.safe_load(path.read_text(encoding="utf-8"))
             for path in sorted(Path(folder).glob("*.yml"))}
+
+
+NORMALIZE = False  # when True, clean the CommandLine before matching
 
 
 def check_field(key, wanted, log):
@@ -23,6 +28,8 @@ def check_field(key, wanted, log):
     if unknown:
         raise ValueError(f"This engine does not support: {unknown}")
     text = str(log.get(field, "")).lower()  # Sigma ignores upper and lower case
+    if NORMALIZE and field == "CommandLine":
+        text = clean(text)
     results = []
     for value in wanted if isinstance(wanted, list) else [wanted]:
         value = str(value).lower()

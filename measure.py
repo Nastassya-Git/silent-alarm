@@ -1,6 +1,6 @@
-"""Runs every attack, normal and disguised log through the rules, and makes a table.
+"""Scores the rules against disguised attacks, with and without cleaning the command line.
 
-It answers one question: when an attack is disguised, does its alarm still ring?
+It also re-checks the normal logs, so a fix that stops attacks but cries wolf is caught.
 
 Usage: python measure.py
 """
@@ -8,6 +8,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import engine
 from engine import fires, load_rules
 
 HERE = Path(__file__).parent
@@ -17,41 +18,51 @@ def load(name):
     return json.loads((HERE / "logs" / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def caught(log, rules):
-    """Did the attack's own alarm ring?"""
-    return fires(rules[log["expected_rule"]], log)
+def score(logs, rules, is_attack):
+    """For attacks: how many caught. For normal: how many false alarms."""
+    if is_attack:
+        return sum(fires(rules[log["expected_rule"]], log) for log in logs)
+    return sum(any(fires(rule, log) for rule in rules.values()) for log in logs)
+
+
+def run(normalize):
+    engine.NORMALIZE = normalize
+    rules = load_rules(HERE / "rules" / "original")
+    attacks, disguised, normal = load("attacks"), load("disguised"), load("normal")
+    by_disguise = defaultdict(lambda: {"caught": 0, "missed": 0})
+    for log in disguised:
+        hit = fires(rules[log["expected_rule"]], log)
+        by_disguise[log["disguise"]]["caught" if hit else "missed"] += 1
+    return {
+        "plain": score(attacks, rules, True),
+        "plain_total": len(attacks),
+        "disguised_caught": sum(d["caught"] for d in by_disguise.values()),
+        "disguised_total": len(disguised),
+        "false_alarms": score(normal, rules, False),
+        "normal_total": len(normal),
+        "by_disguise": dict(by_disguise),
+    }
 
 
 def main():
-    rules = load_rules(HERE / "rules" / "original")
-    attacks, disguised = load("attacks"), load("disguised")
-
-    # How many disguised attacks slipped past, grouped by disguise type.
-    by_disguise = defaultdict(lambda: {"caught": 0, "missed": 0})
-    by_rule = defaultdict(lambda: {"caught": 0, "missed": 0})
-    for log in disguised:
-        hit = caught(log, rules)
-        by_disguise[log["disguise"]]["caught" if hit else "missed"] += 1
-        by_rule[log["expected_rule"]]["caught" if hit else "missed"] += 1
-
-    lines = ["# Results (original rules)", ""]
-    lines.append("## Plain attacks")
-    plain_caught = sum(caught(a, rules) for a in attacks)
-    lines.append(f"{plain_caught} of {len(attacks)} plain attacks caught.\n")
-
-    lines.append("## Which disguise defeats the alarms")
-    lines.append("| Disguise | Attacks caught | Attacks missed |")
+    before, after = run(False), run(True)
+    lines = ["# Results", ""]
+    lines.append("| Measure | Original rules | After cleaning the command line |")
     lines.append("|---|---|---|")
-    for name, score in by_disguise.items():
-        lines.append(f"| {name} | {score['caught']} | {score['missed']} |")
-
-    lines.append("\n## Which rules are weak")
-    lines.append("| Rule | Disguised caught | Disguised missed |")
+    lines.append(f"| Plain attacks caught | {before['plain']}/{before['plain_total']} "
+                 f"| {after['plain']}/{after['plain_total']} |")
+    lines.append(f"| Disguised attacks caught | {before['disguised_caught']}/{before['disguised_total']} "
+                 f"| {after['disguised_caught']}/{after['disguised_total']} |")
+    lines.append(f"| False alarms on normal logs | {before['false_alarms']}/{before['normal_total']} "
+                 f"| {after['false_alarms']}/{after['normal_total']} |")
+    lines.append("\n## Disguised attacks caught, by disguise")
+    lines.append("| Disguise | Before | After |")
     lines.append("|---|---|---|")
-    for name in sorted(by_rule):
-        score = by_rule[name]
-        lines.append(f"| {name} | {score['caught']} | {score['missed']} |")
-
+    for name in before["by_disguise"]:
+        b = before["by_disguise"][name]
+        a = after["by_disguise"][name]
+        total = b["caught"] + b["missed"]
+        lines.append(f"| {name} | {b['caught']}/{total} | {a['caught']}/{total} |")
     table = "\n".join(lines) + "\n"
     (HERE / "results.md").write_text(table, encoding="utf-8")
     print(table)
